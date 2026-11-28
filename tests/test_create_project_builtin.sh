@@ -35,3 +35,19 @@ test_builtin_env_is_mode_600() {
   [ "$(uname -s)" = Linux ] || return 0
   assert_eq "$(stat -c %a "$SANDBOX/projects/p-go/.env")" 600 ".env mode"
 }
+
+# laravel ตั้ง FILESYSTEM_DISK=s3 → ยังไม่ตั้ง R2 ต้องเตือน · ตั้งแล้วต้องเงียบ · template อื่นไม่เตือน
+test_laravel_warns_when_r2_missing() {
+  mk_sandbox
+  local out
+  out="$(cd "$SANDBOX" && bash scripts/create-project.sh p-nor2 laravel 2>&1)"
+  assert_contains "$out" "ยังไม่ได้ตั้ง R2" "warn without R2" || return 1
+  assert_contains "$out" "p-nor2_storage" "warning names the volume" || return 1
+
+  printf 'R2_ACCOUNT_ID=acc\nR2_ACCESS_KEY_ID=key123\nR2_SECRET_ACCESS_KEY=sec\n' >> "$SANDBOX/.env"
+  out="$(cd "$SANDBOX" && bash scripts/create-project.sh p-withr2 laravel 2>&1)"
+  [[ "$out" != *"ยังไม่ได้ตั้ง R2"* ]] || { echo "    ✗ warned although R2 is set"; return 1; }
+
+  out="$(cd "$SANDBOX" && bash scripts/create-project.sh p-gonor2 go 2>&1)"
+  [[ "$out" != *"ยังไม่ได้ตั้ง R2"* ]] || { echo "    ✗ go template warned about R2"; return 1; }
+}

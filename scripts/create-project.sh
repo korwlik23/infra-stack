@@ -189,6 +189,21 @@ setup_external_db() {
   echo "   ⚠️  ฝั่ง database: เปิด firewall ให้เฉพาะ IP ของเครื่องนี้ · ใช้ TLS · backup เอง (infra backup ไม่รวม database ภายนอก)"
 }
 
+# Laravel template ตั้ง FILESYSTEM_DISK=s3 ชี้ R2 — ถ้า .env กลางยังไม่มี key ของ R2 ไฟล์ที่ user อัปจะเขียนไม่ได้
+# เตือนอย่างเดียว ไม่เปลี่ยนค่าให้ (เลือกเองว่าจะตั้ง R2 หรือใช้ disk ในเครื่องผ่าน volume <name>_storage)
+warn_missing_r2() {
+  local env="$1" key
+  key="$(grep -E '^AWS_ACCESS_KEY_ID=' "$env" 2>/dev/null | head -1 | cut -d= -f2-)" || true
+  grep -qE '^AWS_ACCESS_KEY_ID=' "$env" 2>/dev/null || return 0
+  case "$key" in
+    ""|CHANGE_ME*|__ROOT:*)
+      echo "⚠️  ยังไม่ได้ตั้ง R2 (R2_ACCESS_KEY_ID ใน .env กลาง) — FILESYSTEM_DISK=s3 ของ project นี้จะเขียนไฟล์ไม่ได้"
+      echo "    เลือกอย่างใดอย่างหนึ่ง: ตั้ง R2_* ใน .env กลางแล้ว infra env $NAME ·"
+      echo "    หรือ infra env $NAME → FILESYSTEM_DISK=local (ไฟล์อยู่ใน volume ${NAME}_storage บนเครื่องนี้ · backup รายวันเก็บให้)"
+      ;;
+  esac
+}
+
 if [ "$USE_MYSQL" = 1 ]; then
   setup_mysql_db
 elif [ "$EXTERNAL_DB" = 1 ]; then
@@ -196,6 +211,8 @@ elif [ "$EXTERNAL_DB" = 1 ]; then
 else
   ensure_project_db "projects/$NAME/.env"
 fi
+
+warn_missing_r2 "projects/$NAME/.env"
 
 if [ -n "$REPO" ]; then
   enable_local_build "projects/$NAME" "$NAME"

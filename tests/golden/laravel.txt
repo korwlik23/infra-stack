@@ -144,6 +144,15 @@ Deploy ครั้งถัดไปใช้ `infra deploy p-laravel` — จ�
   แทนการ exec ด้วยชื่อ container ตรง ๆ
 
 รายละเอียด + migration แบบ expand/contract: docs/25-zero-downtime.md
+
+## ไฟล์ที่ user อัป (storage)
+
+app, queue และ scheduler ต่อ volume `p-laravel_storage` ที่ `/var/www/html/storage/app`
+ร่วมกัน — ไฟล์ไม่หายตอน deploy และ queue เห็นไฟล์ที่ app รับมา (backup รายวันเก็บ named volume ให้แล้ว)
+
+- `.env` ตั้งต้นเป็น `FILESYSTEM_DISK=s3` ชี้ R2 — ถ้ายังไม่ได้ตั้ง R2 `infra new` จะเตือน
+  ให้เลือก: ตั้ง `R2_*` ใน .env กลาง หรือเปลี่ยนเป็น `FILESYSTEM_DISK=local` (ใช้ volume นี้)
+- ดิสก์เครื่องมีจำกัด — ไฟล์ใหญ่ (วิดีโอ) ควรมีงานลบไฟล์เก่า หรือย้ายไป R2
 === ./docker-compose.yml
 services:
   p-laravel-app:
@@ -162,6 +171,10 @@ services:
     # build บนเครื่องแทน registry: clone app ไว้ที่ ./src แล้วเปิดบรรทัดล่าง (ดู docs/19-cicd.md)
     # build: ./src
     env_file: .env
+    # ไฟล์ที่ user อัป (storage/app) อยู่รอดข้าม deploy และ app / queue / scheduler เห็นไฟล์ชุดเดียวกัน
+    # (backup รายวันเก็บ named volume ให้แล้ว · ย้ายไป R2: FILESYSTEM_DISK=s3 — ดู README)
+    volumes:
+      - p-laravel_storage:/var/www/html/storage/app
     healthcheck:
       # image ต้องมี curl และ app ต้องมี health route (Laravel 11+: /up)
       # /tmp/drain = ตัวเก่ากำลังถูกถอดตอน rolling deploy → unhealthy → Traefik เลิกส่ง request ให้ก่อนถูก stop
@@ -202,6 +215,10 @@ services:
       - no-new-privileges:true
     command: php artisan queue:work redis --sleep=3 --tries=3 --max-time=3600
     env_file: .env
+    # ไฟล์ที่ user อัป (storage/app) อยู่รอดข้าม deploy และ app / queue / scheduler เห็นไฟล์ชุดเดียวกัน
+    # (backup รายวันเก็บ named volume ให้แล้ว · ย้ายไป R2: FILESYSTEM_DISK=s3 — ดู README)
+    volumes:
+      - p-laravel_storage:/var/www/html/storage/app
     networks:
       - backend
 
@@ -220,6 +237,10 @@ services:
       - no-new-privileges:true
     command: sh -c "while true; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"
     env_file: .env
+    # ไฟล์ที่ user อัป (storage/app) อยู่รอดข้าม deploy และ app / queue / scheduler เห็นไฟล์ชุดเดียวกัน
+    # (backup รายวันเก็บ named volume ให้แล้ว · ย้ายไป R2: FILESYSTEM_DISK=s3 — ดู README)
+    volumes:
+      - p-laravel_storage:/var/www/html/storage/app
     networks:
       - backend
 
@@ -229,3 +250,7 @@ networks:
   backend:
     external: true
     name: backend
+
+volumes:
+  p-laravel_storage:
+    name: p-laravel_storage

@@ -33,3 +33,12 @@ Deploy ครั้งถัดไปใช้ `infra deploy __PROJECT__` — �
   แทนการ exec ด้วยชื่อ container ตรง ๆ
 
 รายละเอียด + migration แบบ expand/contract: docs/25-zero-downtime.md
+
+## ไฟล์ที่ user อัป (storage)
+
+app, queue และ scheduler ต่อ volume `__PROJECT___storage` ที่ `/var/www/html/storage/app`
+ร่วมกัน — ไฟล์ไม่หายตอน deploy และ queue เห็นไฟล์ที่ app รับมา (backup รายวันเก็บ named volume ให้แล้ว)
+
+- `.env` ตั้งต้นเป็น `FILESYSTEM_DISK=s3` ชี้ R2 — ถ้ายังไม่ได้ตั้ง R2 `infra new` จะเตือน
+  ให้เลือก: ตั้ง `R2_*` ใน .env กลาง หรือเปลี่ยนเป็น `FILESYSTEM_DISK=local` (ใช้ volume นี้)
+- ดิสก์เครื่องมีจำกัด — ไฟล์ใหญ่ (วิดีโอ) ควรมีงานลบไฟล์เก่า หรือย้ายไป R2

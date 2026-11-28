@@ -10,6 +10,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](http
   `http://shop-api:8080` (alias ใน network `proxy`) แทนโดเมนสาธารณะ: ไม่ต้องรอ DNS · ไม่วนออก Cloudflare ·
   โดเมนสาธารณะของ API ยังเปิดเหมือนเดิม · suite เดิมบนเครื่อง: แก้ `SITE_API_BASE_URL` ด้วย `infra env` + deploy API ใหม่
 
+### Added — ไฟล์ที่ user อัปของ Laravel ไม่หายตอน deploy
+- template `laravel`: app / queue / scheduler ต่อ volume `<project>_storage` ที่ `/var/www/html/storage/app`
+  ร่วมกัน (ไฟล์อยู่รอดข้าม deploy · queue เห็นไฟล์ที่ app รับมา · backup รายวันเก็บ named volume ให้แล้ว) ·
+  project เดิมไม่เปลี่ยน — เพิ่ม `volumes:` ใน `projects/<name>/docker-compose.yml` เอง
+- `infra new <name> laravel` เตือนเมื่อ .env กลางยังไม่ได้ตั้ง R2 (`FILESYSTEM_DISK=s3` จะเขียนไฟล์ไม่ได้)
+  พร้อมทางเลือก `FILESYSTEM_DISK=local` + volume ข้างบน
+
 ### Added — กัน disk เต็ม
 - log ของทุก container ใน stack + template ของ project มีเพดาน `max-size 10m × 3` (default ของ Docker ไม่มีเพดาน) ·
   project เดิมมีผลเมื่อ deploy ครั้งถัดไป
