@@ -63,6 +63,24 @@ EOF
   assert_eq "$(env_get H_SITE "$PENV")" shop.example.com "site host"
 }
 
+test_suite_project_names() {
+  _tokens_setup
+  printf 'INTERNAL=http://__SUITE_PROJECT:api__:8080/api/v1
+P_SITE=__SUITE_PROJECT:site__
+' > "$PENV"
+  tokens_suite "$PENV" shop >/dev/null
+  assert_eq "$(env_get INTERNAL "$PENV")" http://shop-api:8080/api/v1 "api project name (network ภายใน)"
+  assert_eq "$(env_get P_SITE "$PENV")" shop-site "site project name"
+}
+
+test_suite_project_without_suite_becomes_change_me() {
+  _tokens_setup
+  printf 'INTERNAL=http://__SUITE_PROJECT:api__:8080
+' > "$PENV"
+  tokens_suite "$PENV" "" >/dev/null
+  assert_eq "$(env_get INTERNAL "$PENV")" http://CHANGE_ME:8080 "project name without suite"
+}
+
 test_suite_tokens_without_suite_become_change_me() {
   _tokens_setup
   printf 'API=__SUITE_ORIGIN:api__/api/v1\nH=__SUITE_HOST:admin__\n' > "$PENV"

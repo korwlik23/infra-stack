@@ -133,6 +133,7 @@ repo ต้องมี:
 | `__GENERATE_B64__` | 32 byte สุ่มแบบ base64 — สำหรับ keyring เช่น `v1:__GENERATE_B64__` |
 | `__SUITE_ORIGIN:api\|admin\|site__` | `https://shop-api.example.com` / `https://shop-admin…` / `https://shop.example.com` |
 | `__SUITE_HOST:api\|admin\|site__` | เหมือนบรรทัดบนแต่ไม่มี `https://` (ใช้กับ `APP_DOMAIN`) |
+| `__SUITE_PROJECT:api\|admin\|site__` | ชื่อ project ในชุด เช่น `shop-api` — ใช้เรียกกันเองผ่าน network ภายใน (`http://shop-api:8080`) ไม่ต้องรอ DNS · service ปลายทางต้องตั้ง network alias `__PROJECT__` ใน network `proxy` |
 | `__PROXY_CIDR__` | subnet ของ network `proxy` (Traefik) |
 
 ค่าที่ infra ใช้อ่าน database ของ project (backup / restore / `infra db-user`) ต้องใช้ชื่อเหล่านี้:

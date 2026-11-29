@@ -74,12 +74,16 @@ tokens_generate() {
 
 # __SUITE_ORIGIN:<role>__ / __SUITE_HOST:<role>__ — URL ข้ามกันระหว่าง api / admin / site ของ suite เดียวกัน
 # subdomain ชั้นเดียว (shop-api.example.com) — Cloudflare Universal SSL ครอบแค่ชั้นเดียว
+# __SUITE_PROJECT:<role>__ — ชื่อ project ในชุด (shop-api) = ชื่อที่ container อื่นเรียกผ่าน network ภายใน
+#   ไม่ต้องใช้ BASE_DOMAIN · template ของ role นั้นต้องตั้ง network alias __PROJECT__ ไว้ (docs/32)
 # ไม่มี suite (สร้างทีละตัว) หรือไม่มี BASE_DOMAIN → CHANGE_ME ให้ตั้งเองด้วย infra env
 tokens_suite() {
   local penv="$1" suite="${2:-}" base role host
-  [ -f "$penv" ] && grep -qE '__SUITE_(ORIGIN|HOST):' "$penv" || return 0
+  [ -f "$penv" ] && grep -qE '__SUITE_(ORIGIN|HOST|PROJECT):' "$penv" || return 0
   base="$(grep -E '^BASE_DOMAIN=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d ' \r' || true)"
   for role in api admin site; do
+    if [ -n "$suite" ]; then host="$suite-$role"; else host=CHANGE_ME; fi
+    sed -i "s|__SUITE_PROJECT:${role}__|$host|g" "$penv"
     if [ -z "$suite" ] || [ -z "$base" ] || [ "$base" = CHANGE_ME ]; then
       sed -i -e "s|__SUITE_ORIGIN:${role}__|CHANGE_ME|g" -e "s|__SUITE_HOST:${role}__|CHANGE_ME|g" "$penv"
       continue

@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](http
 
 ## [Unreleased]
 
+### Added — suite เรียกกันเองผ่าน network ภายใน
+- Token `__SUITE_PROJECT:api|admin|site__` = ชื่อ project ในชุด (`shop-api`) — starter `cms-site` ใช้เรียก API ที่
+  `http://shop-api:8080` (alias ใน network `proxy`) แทนโดเมนสาธารณะ: ไม่ต้องรอ DNS · ไม่วนออก Cloudflare ·
+  โดเมนสาธารณะของ API ยังเปิดเหมือนเดิม · suite เดิมบนเครื่อง: แก้ `SITE_API_BASE_URL` ด้วย `infra env` + deploy API ใหม่
+
 ### Added — กัน disk เต็ม
 - log ของทุก container ใน stack + template ของ project มีเพดาน `max-size 10m × 3` (default ของ Docker ไม่มีเพดาน) ·
   project เดิมมีผลเมื่อ deploy ครั้งถัดไป
