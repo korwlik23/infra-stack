@@ -10,3 +10,5 @@ scripts/infra text eol=lf
 *.md text eol=lf
 .env.example text eol=lf
 *.env.example text eol=lf
+# golden ของ test เทียบทุกไบต์ — CRLF ทำให้ test ล้มบน Windows
+tests/golden/*.txt text eol=lf
