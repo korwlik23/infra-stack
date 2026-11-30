@@ -13,6 +13,7 @@ services:
       - no-new-privileges:true
     volumes:
       - beszel_data:/beszel_data
+      - beszel_socket:/beszel_socket
     networks:
       - proxy
     labels:
@@ -24,21 +25,31 @@ services:
 
   # agent ปิดไว้ default — ถ้าเปิดโดยไม่มี KEY จะ restart loop
   # วิธีเปิด: pair กับ hub ก่อน (README.md) → ใส่ BESZEL_AGENT_KEY ใน .env → เอา # ออก
-  # beszel-agent:
-  #   image: henrygd/beszel-agent:latest
-  #   container_name: beszel-agent
-  #   restart: unless-stopped
-  #   network_mode: host
-  #   volumes:
-  #     - /var/run/docker.sock:/var/run/docker.sock:ro
-  #   environment:
-  #     - LISTEN=45876
-  #     - KEY=${BESZEL_AGENT_KEY:?pair with hub first — see README}
+  beszel-agent:
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    restart: unless-stopped
+    network_mode: host
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - beszel_socket:/beszel_socket
+    environment:
+      # hub กับ agent อยู่เครื่องเดียวกัน → คุยผ่าน unix socket (ไม่เปิดพอร์ต)
+      # ในหน้า Add System ของ hub ใส่ Host = /beszel_socket/beszel.sock
+      - LISTEN=/beszel_socket/beszel.sock
+      - KEY=${BESZEL_AGENT_KEY:?pair with hub first — see README}
 
 volumes:
   # pin ชื่อ volume ให้คงที่ — ไม่ผูกกับชื่อ project
   beszel_data:
     name: beszel_data
+  beszel_socket:
+    name: beszel_socket
 
 networks:
   proxy:

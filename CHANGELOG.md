@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](http
 
 ## [Unreleased]
 
+### Changed — stack เบาลง
+- Monitoring เหลือ Beszel (+ agent ผ่าน unix socket) / Uptime Kuma / Dozzle — ปิด Netdata, Prometheus + exporters,
+  Alertmanager, Grafana, Loki + Promtail (ทำหน้าที่ซ้ำกัน · ลด RAM/disk) · เปิดกลับ: เอา `#` ออกใน `docker/docker-compose.monitoring.yml`
+- Tools: pgAdmin → **Adminer** (`adminer.<โดเมน>`, ใช้ได้ทั้ง PostgreSQL และ MySQL · กั้น `dashboard-auth`) ·
+  ต้องเพิ่ม DNS `adminer` เอง · เครื่องเดิม: `docker rm -f pgadmin` (volume `pgadmin_data` ยังอยู่)
+
 ### Added — suite เรียกกันเองผ่าน network ภายใน
 - Token `__SUITE_PROJECT:api|admin|site__` = ชื่อ project ในชุด (`shop-api`) — starter `cms-site` ใช้เรียก API ที่
   `http://shop-api:8080` (alias ใน network `proxy`) แทนโดเมนสาธารณะ: ไม่ต้องรอ DNS · ไม่วนออก Cloudflare ·

@@ -126,7 +126,7 @@ infra new shop cms-go      # สร้าง shop-api / shop-admin / shop-site +
 infra deploy shop          # deploy ทั้งชุดตามลำดับ
 
 # Optional stacks — เช็ค DNS ก่อนเปิดแต่ละตัว: infra dns tools (messaging / storage)
-infra up tools      # pgAdmin, phpMyAdmin, Redis Insight (หรือทีละตัว: infra up tools pgadmin)
+infra up tools      # Adminer, phpMyAdmin, Redis Insight (หรือทีละตัว: infra up tools adminer)
 infra up messaging  # RabbitMQ
 infra up storage    # MinIO
 ```

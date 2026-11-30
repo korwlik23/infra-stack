@@ -4,13 +4,13 @@
 #   docker compose --env-file .env -f docker/docker-compose.monitoring.yml up -d
 name: infra-monitoring
 include:
-  - ../services/netdata/docker-compose.yml
-  - ../services/prometheus/docker-compose.yml
-  - ../services/postgres-exporter/docker-compose.yml
-  - ../services/redis-exporter/docker-compose.yml
-  - ../services/alertmanager/docker-compose.yml
-  - ../services/grafana/docker-compose.yml
-  - ../services/loki/docker-compose.yml
+  # - ../services/netdata/docker-compose.yml   # ปิด 2026-11-27: ลด RAM, ใช้ Beszel แทน
+  # - ../services/prometheus/docker-compose.yml   # ปิด 2026-11-27: ลด RAM, ใช้ Beszel แทน
+  # - ../services/postgres-exporter/docker-compose.yml   # ปิด 2026-11-27: ลด RAM, ใช้ Beszel แทน
+  # - ../services/redis-exporter/docker-compose.yml   # ปิด 2026-11-27: ลด RAM, ใช้ Beszel แทน
+  # - ../services/alertmanager/docker-compose.yml   # ปิด 2026-11-27: ลด RAM, ใช้ Beszel แทน
+  # - ../services/grafana/docker-compose.yml   # ปิด 2026-11-27: ลด RAM, ใช้ Beszel แทน
+  # - ../services/loki/docker-compose.yml   # ปิด 2026-11-27: ลด RAM, ใช้ Beszel แทน
   - ../services/uptime-kuma/docker-compose.yml
   - ../services/dozzle/docker-compose.yml
   - ../services/beszel/docker-compose.yml
