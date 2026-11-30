@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](http
 
 ## [Unreleased]
 
+### Deprecated — MinIO (storage stack)
+- MinIO เลิกดูแลรุ่น community (repo archive · image ถูกลบจาก Docker Hub · ไม่มี patch) → เลิกแนะนำ ใช้ R2 แทน
+- `infra up storage` เตือนก่อนเปิด · `infra update all` ไม่หยุดทั้งชุดเมื่อ pull MinIO ไม่ได้ ·
+  docs/21 มีวิธีย้ายออก · stack ยังอยู่ให้เครื่องเดิม จะเอาออกใน major version ถัดไป
+
 ### Added — suite เรียกกันเองผ่าน network ภายใน
 - Token `__SUITE_PROJECT:api|admin|site__` = ชื่อ project ในชุด (`shop-api`) — starter `cms-site` ใช้เรียก API ที่
   `http://shop-api:8080` (alias ใน network `proxy`) แทนโดเมนสาธารณะ: ไม่ต้องรอ DNS · ไม่วนออก Cloudflare ·

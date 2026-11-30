@@ -1,4 +1,17 @@
-# 21 — MinIO (v2.0)
+# 21 — MinIO (v2.0) — ⚠️ เลิกแนะนำ (deprecated)
+
+> **ไม่ควรเปิดใช้กับเครื่องใหม่** — MinIO เลิกดูแลรุ่น community แล้ว: repo `minio/minio` ถูก archive
+> (เม.ย. 2026, เหลือแต่ source code) และมีรายงานว่า image `minio/minio` / `minio/mc` ถูกลบจาก Docker Hub
+> (ก.ย. 2026) → `infra up storage` บนเครื่องใหม่ pull image ไม่ได้ และช่องโหว่ใหม่ไม่มี patch ให้รุ่นนี้
+>
+> **ใช้แทน:** Cloudflare R2 (ค่า `R2_*` ใน `.env` กลาง — docs/11) · ไฟล์ของ Laravel ที่ไม่อยากขึ้น cloud
+> → `FILESYSTEM_DISK=local` + volume `<project>_storage` ที่ template ให้มาแล้ว
+>
+> เครื่องที่เปิด MinIO อยู่แล้วยังรันต่อได้ (image อยู่ในเครื่อง) แต่ควรย้ายไฟล์ออกไป R2 แล้วปิด:
+> `infra stop storage` — volume `minio_data` ยังอยู่จนกว่าจะลบเอง
+>
+> stack นี้ยังเก็บไว้ให้เครื่องเดิมใช้ได้ และจะถูกเอาออกใน major version ถัดไป
+
 
 🎯 S3 ของตัวเอง — ทางหนีถ้า R2 แพง หรืออยากเก็บไฟล์ไว้กับตัว
 

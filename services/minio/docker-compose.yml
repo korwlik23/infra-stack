@@ -1,5 +1,6 @@
 services:
   minio:
+    # ⚠️ DEPRECATED — repo archive แล้ว, image ถูกลบจาก Docker Hub, ไม่มี patch ความปลอดภัย (docs/21-minio.md)
     image: minio/minio:latest
     container_name: minio
     restart: unless-stopped

@@ -1,4 +1,5 @@
-# Storage stack — MinIO self-hosted S3 (v2.0)
+# Storage stack — MinIO self-hosted S3 (v2.0) — ⚠️ DEPRECATED: MinIO เลิกดูแลรุ่น community · image ถูกลบจาก Docker Hub
+#   ใช้ Cloudflare R2 แทน — รายละเอียด/วิธีย้ายออก: docs/21-minio.md
 # Run from repo root:
 #   docker compose --env-file .env -f docker/docker-compose.storage.yml up -d
 name: infra-storage

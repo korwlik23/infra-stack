@@ -69,7 +69,7 @@ curl -fsSL https://raw.githubusercontent.com/korwlik23/infra-stack/main/prepare.
 | ตัว | ใช้เมื่อ |
 |-----|----------|
 | **RabbitMQ** | คิวงานซับซ้อน — งาน AI หลายขั้นตอน, retry, กระจายงานหลาย worker |
-| **MinIO** | อยากมีที่เก็บไฟล์แบบ S3 เป็นของตัวเอง (ปกติแนะนำใช้ Cloudflare R2 ก่อน) |
+| **MinIO** | ⚠️ เลิกแนะนำ — MinIO เลิกดูแลรุ่นฟรีแล้ว ใช้ Cloudflare R2 แทน ([docs/21](docs/21-minio.md)) |
 
 ## 4. โครงโฟลเดอร์ — อะไรอยู่ตรงไหน
 

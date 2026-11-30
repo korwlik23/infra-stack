@@ -25,9 +25,13 @@ case "$TARGET" in
   all)
     update_stack core
     update_stack monitoring
-    for s in tools messaging storage; do
+    for s in tools messaging; do
       if running "$s"; then update_stack "$s"; fi
     done
+    # MinIO deprecated — image ถูกลบจาก Docker Hub: pull ล้มต้องไม่หยุด update ทั้งชุด (docs/21)
+    if running storage; then
+      update_stack storage || echo "⚠️  storage (MinIO) อัปเดตไม่ได้ — deprecated แล้ว ย้ายไป R2: docs/21-minio.md"
+    fi
     echo "ℹ️  database / mysql stack ข้ามไว้ — รัน 'infra update database' (หรือ mysql) แยก" ;;
   *)
     if [ ! -f "docker/docker-compose.$TARGET.yml" ]; then

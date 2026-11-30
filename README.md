@@ -52,7 +52,7 @@ Three layers:
 - Netdata, Grafana, Prometheus, Alertmanager→Telegram, Uptime Kuma (monitoring)
 - Loki + Promtail (ค้น log ย้อนหลัง) + Dozzle (log สด)
 - Beszel (multi-server monitoring) + อัปเดตแพตช์ image ของ stack อัตโนมัติ (`infra update --auto`)
-- RabbitMQ (message queue) + MinIO (self-hosted S3) — v2.0
+- RabbitMQ (message queue) — v2.0 · MinIO (self-hosted S3) ⚠️ deprecated — ใช้ R2 แทน ([docs/21](docs/21-minio.md))
 - Backup & restore scripts (PostgreSQL + Docker volumes → R2)
 - Pre-migrate database dump per project + `infra restore db` (undo a bad migration)
 - Security audit (`infra audit`) + checklist (docs/30)
@@ -128,7 +128,7 @@ infra deploy shop          # deploy ทั้งชุดตามลำดั�
 # Optional stacks — เช็ค DNS ก่อนเปิดแต่ละตัว: infra dns tools (messaging / storage)
 infra up tools      # pgAdmin, phpMyAdmin, Redis Insight (หรือทีละตัว: infra up tools pgadmin)
 infra up messaging  # RabbitMQ
-infra up storage    # MinIO
+infra up storage    # MinIO (deprecated — docs/21)
 ```
 
 ทำทีละขั้นเอง: `git clone` → `sudo ./scripts/harden.sh` → `su - deploy` → `./install.sh`

@@ -165,6 +165,10 @@ cmd_up() {
     mapfile -t hosts < <(./scripts/check-dns.sh --list "$stack" 2>/dev/null | grep . || true)
   fi
   [ ${#hosts[@]} = 0 ] || ./scripts/check-dns.sh "${hosts[@]}"
+  if [ "$stack" = storage ]; then
+    echo "⚠️  MinIO เลิกแนะนำแล้ว (deprecated) — ไม่มี patch ความปลอดภัย และ image ถูกลบจาก Docker Hub"
+    echo "    ใช้ Cloudflare R2 แทน: docs/21-minio.md"
+  fi
   docker compose --env-file .env -f "$file" up -d "$@"
 }
 
