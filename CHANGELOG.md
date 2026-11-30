@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](http
 
 ## [Unreleased]
 
+### Changed — stack เบาลง
+- Monitoring เหลือ Beszel (+ agent ผ่าน unix socket) / Uptime Kuma / Dozzle — ปิด Netdata, Prometheus + exporters,
+  Alertmanager, Grafana, Loki + Promtail (ทำหน้าที่ซ้ำกัน · ลด RAM/disk) · เปิดกลับ: เอา `#` ออกใน `docker/docker-compose.monitoring.yml`
+- Tools: pgAdmin → **Adminer** (`adminer.<โดเมน>`, ใช้ได้ทั้ง PostgreSQL และ MySQL · กั้น `dashboard-auth`) ·
+  ต้องเพิ่ม DNS `adminer` เอง · เครื่องเดิม: `docker rm -f pgadmin` (volume `pgadmin_data` ยังอยู่)
+
 ### Added — token `__CLOUDFLARE_CIDRS__`
 - project ใหม่ได้รายการ IP ของ Cloudflare จาก `trustedIPs` ของ Traefik (แหล่งเดียว) — starter `cms-api-go`
   ใช้ `TRUSTED_PROXY_CIDRS=__PROXY_CIDR__,__CLOUDFLARE_CIDRS__` แทนการก๊อปรายการไว้ใน template ·

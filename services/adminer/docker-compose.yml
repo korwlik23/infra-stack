@@ -1,0 +1,36 @@
+services:
+  adminer:
+    image: adminer:5
+    container_name: adminer
+    restart: unless-stopped
+    # log ไม่เกิน 30MB ต่อ container (ค่า default ของ Docker ไม่มีเพดาน — โตจน disk เต็มได้)
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - TZ=${TZ:-Asia/Bangkok}
+      # หน้า login เลือก PostgreSQL ไว้ก่อน · ต่อ MySQL: เปลี่ยน System เป็น MySQL และ Server เป็น mysql
+      # login ด้วย user ของ project (DB_USERNAME / DB_PASSWORD ใน projects/<name>/.env) หรือ user หลักของ database
+      - ADMINER_DEFAULT_SERVER=postgres
+    networks:
+      - proxy
+      - backend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.adminer.rule=Host(`adminer.${BASE_DOMAIN:?set in .env}`)"
+      - "traefik.http.routers.adminer.entrypoints=websecure"
+      - "traefik.http.routers.adminer.tls.certresolver=letsencrypt"
+      # กั้นด้วย basicauth กลางอีกชั้น (DASHBOARD_USER / DASHBOARD_PASSWORD) เหมือน phpMyAdmin
+      - "traefik.http.routers.adminer.middlewares=dashboard-auth@file"
+      - "traefik.http.services.adminer.loadbalancer.server.port=8080"
+
+networks:
+  proxy:
+    external: true
+  backend:
+    external: true
+    name: backend

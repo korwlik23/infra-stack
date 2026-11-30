@@ -1,8 +1,9 @@
-# Tools stack — pgAdmin + phpMyAdmin + Redis Insight (DB management UI)
+# Tools stack — Adminer (PostgreSQL + MySQL) + phpMyAdmin + Redis Insight (DB management UI)
 # Run from repo root:
 #   docker compose --env-file .env -f docker/docker-compose.tools.yml up -d
 name: infra-tools
 include:
-  - ../services/pgadmin/docker-compose.yml
+  # - ../services/pgadmin/docker-compose.yml   # ปิด 2026-11-30: ใช้ Adminer แทน (เบากว่า · ใช้ได้ทั้ง PostgreSQL และ MySQL)
+  - ../services/adminer/docker-compose.yml
   - ../services/phpmyadmin/docker-compose.yml
   - ../services/redisinsight/docker-compose.yml
