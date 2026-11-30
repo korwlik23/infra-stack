@@ -11,6 +11,8 @@
 # exit 0 = ผ่านหมด (อาจมี WARN) · exit 1 = มี FAIL
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+# shellcheck source=scripts/lib/log-errors.sh
+. scripts/lib/log-errors.sh
 
 NAME="${1:?usage: smoke.sh <project> [path...]}"
 shift
@@ -83,8 +85,7 @@ fi
 
 echo "── [smoke:$NAME] logs (15 นาทีล่าสุด)"
 for svc in $SERVICES; do
-  errs="$(docker compose logs --no-color --since 15m "$svc" 2>/dev/null \
-    | grep -E '(production|local)\.(ERROR|CRITICAL|ALERT|EMERGENCY)|PHP (Fatal|Parse) error|Unhandled|uncaught|"level":"error"|\[error\]' || true)"
+  errs="$(docker compose logs --no-color --since 15m "$svc" 2>/dev/null | log_error_lines)"
   if [ -n "$errs" ]; then
     warn "$svc: $(printf '%s\n' "$errs" | wc -l) บรรทัด error — ล่าสุด:"
     printf '%s\n' "$errs" | tail -3 | cut -c1-300 | sed 's/^/       /'

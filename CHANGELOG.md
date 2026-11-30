@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](http
 
 ## [Unreleased]
 
+### Fixed — smoke test เห็น error ของ Go / Astro
+- `infra smoke` เดิมจับแค่ `"level":"error"` ตัวเล็ก → log ของ Go (slog: `"level":"ERROR"`) และ Astro (`[ERROR]`)
+  ไม่เคยถูกนับ · ตัวกรองย้ายไป `scripts/lib/log-errors.sh` (ไม่สนตัวพิมพ์ · รู้จัก pino `"level":50`, logfmt
+  `level=error`, nginx `[crit]`, Go `panic:`) พร้อม test
+
 ### Deprecated — MinIO (storage stack)
 - MinIO เลิกดูแลรุ่น community (repo archive · image ถูกลบจาก Docker Hub · ไม่มี patch) → เลิกแนะนำ ใช้ R2 แทน
 - `infra up storage` เตือนก่อนเปิด · `infra update all` ไม่หยุดทั้งชุดเมื่อ pull MinIO ไม่ได้ ·
