@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [SemVer](http
 
 ## [Unreleased]
 
+### Added — token `__CLOUDFLARE_CIDRS__`
+- project ใหม่ได้รายการ IP ของ Cloudflare จาก `trustedIPs` ของ Traefik (แหล่งเดียว) — starter `cms-api-go`
+  ใช้ `TRUSTED_PROXY_CIDRS=__PROXY_CIDR__,__CLOUDFLARE_CIDRS__` แทนการก๊อปรายการไว้ใน template ·
+  อ่านไม่ได้ → `CHANGE_ME` + เตือน
+
 ### Fixed — smoke test เห็น error ของ Go / Astro
 - `infra smoke` เดิมจับแค่ `"level":"error"` ตัวเล็ก → log ของ Go (slog: `"level":"ERROR"`) และ Astro (`[ERROR]`)
   ไม่เคยถูกนับ · ตัวกรองย้ายไป `scripts/lib/log-errors.sh` (ไม่สนตัวพิมพ์ · รู้จัก pino `"level":50`, logfmt

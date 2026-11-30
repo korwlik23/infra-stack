@@ -95,6 +95,7 @@ tokens_db_user "$NAME" "projects/$NAME/.env"
 tokens_generate "projects/$NAME/.env"
 tokens_suite "projects/$NAME/.env" "${INFRA_SUITE:-}"
 tokens_proxy_cidr "projects/$NAME/.env"
+tokens_cloudflare_cidrs "projects/$NAME/.env"
 
 # สร้าง database ของ project ใน postgres กลาง (ถ้า template ใช้ DB_DATABASE)
 # init SQL ของ postgres รันแค่ครั้งแรก — ไม่สร้างให้ project ใหม่

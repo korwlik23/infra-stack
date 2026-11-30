@@ -11,6 +11,7 @@
 #   __SUITE_ORIGIN:api|admin|site__ https://<suite>-api.<BASE_DOMAIN> / -admin / <suite>.<BASE_DOMAIN>
 #   __SUITE_HOST:api|admin|site__   เหมือนบรรทัดบนแต่ไม่มี https:// (ใช้กับ APP_DOMAIN)
 #   __PROXY_CIDR__                  subnet ของ docker network proxy (Traefik) — ใช้เป็น trusted proxy
+#   __CLOUDFLARE_CIDRS__            IP ของ Cloudflare ชุดเดียวกับที่ Traefik เชื่อ (services/traefik — แหล่งเดียว)
 # ⚠️ แทนที่เฉพาะไฟล์ .env (ค่าจริง) — .env.example คง token ไว้เป็นแม่แบบ
 
 # เติมค่าจาก .env กลาง (token __ROOT:KEY__) — ค่าที่ share กัน (DB/Redis/domain) ดึงจากที่เดียว
@@ -110,4 +111,19 @@ tokens_proxy_cidr() {
     echo "    ตั้งเองทีหลัง: docker network inspect proxy → infra env <project>"
   fi
   sed -i "s|__PROXY_CIDR__|$cidr|g" "$penv"
+}
+
+# __CLOUDFLARE_CIDRS__ = IP ของ Cloudflare edge — อ่านจาก trustedIPs ของ Traefik (แหล่งเดียว ไม่ต้องแก้สองที่)
+# แอปหลัง Traefik ต้องเชื่อชุดเดียวกัน ไม่งั้นเดิน X-Forwarded-For แล้วหยุดที่ IP ของ Cloudflare แทน IP ผู้ใช้
+tokens_cloudflare_cidrs() {
+  local penv="$1" traefik=services/traefik/docker-compose.yml list
+  [ -f "$penv" ] && grep -q '__CLOUDFLARE_CIDRS__' "$penv" || return 0
+  list="$(grep -o -- '--entrypoints\.websecure\.forwardedHeaders\.trustedIPs=[^"]*' "$traefik" 2>/dev/null | head -1 | cut -d= -f2- || true)"
+  # รับเฉพาะรายการ CIDR (IPv4/IPv6) คั่นด้วย , — อย่างอื่นไม่ใส่ลงไฟล์
+  if ! [[ "$list" =~ ^[0-9A-Fa-f:.]+/[0-9]{1,3}(,[0-9A-Fa-f:.]+/[0-9]{1,3})*$ ]]; then
+    list=CHANGE_ME
+    echo "⚠️  อ่าน IP ของ Cloudflare จาก $traefik ไม่ได้ — ใส่ CHANGE_ME ไว้"
+    echo "    ตั้งเองทีหลังด้วย infra env <project> (รายการที่ https://www.cloudflare.com/ips)"
+  fi
+  sed -i "s|__CLOUDFLARE_CIDRS__|$list|g" "$penv"
 }

@@ -135,6 +135,7 @@ repo ต้องมี:
 | `__SUITE_HOST:api\|admin\|site__` | เหมือนบรรทัดบนแต่ไม่มี `https://` (ใช้กับ `APP_DOMAIN`) |
 | `__SUITE_PROJECT:api\|admin\|site__` | ชื่อ project ในชุด เช่น `shop-api` — ใช้เรียกกันเองผ่าน network ภายใน (`http://shop-api:8080`) ไม่ต้องรอ DNS · service ปลายทางต้องตั้ง network alias `__PROJECT__` ใน network `proxy` |
 | `__PROXY_CIDR__` | subnet ของ network `proxy` (Traefik) |
+| `__CLOUDFLARE_CIDRS__` | IP ของ Cloudflare ชุดเดียวกับ `trustedIPs` ของ Traefik — ใช้คู่กับ `__PROXY_CIDR__` ให้แอปเห็น IP จริงของผู้ใช้ |
 
 ค่าที่ infra ใช้อ่าน database ของ project (backup / restore / `infra db-user`) ต้องใช้ชื่อเหล่านี้:
 `DB_HOST=postgres`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` (เจ้าของ) และ `DB_RUNTIME_USER`,

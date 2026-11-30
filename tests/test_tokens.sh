@@ -123,3 +123,38 @@ test_suite_base_domain_with_crlf() {
   tokens_suite "$PENV" shop >/dev/null
   assert_eq "$(env_get H "$PENV")" shop-api.example.com ".env กลางแบบ CRLF"
 }
+
+_traefik_fixture() {
+  mkdir -p "$SANDBOX/services/traefik"
+  cp "$REPO_ROOT/services/traefik/docker-compose.yml" "$SANDBOX/services/traefik/"
+}
+
+test_cloudflare_cidrs_come_from_traefik() {
+  _tokens_setup
+  _traefik_fixture
+  printf 'TRUSTED_PROXY_CIDRS=172.18.0.0/16,__CLOUDFLARE_CIDRS__\n' > "$PENV"
+  tokens_cloudflare_cidrs "$PENV" >/dev/null
+  local want
+  want="$(grep -o -- '--entrypoints\.websecure\.forwardedHeaders\.trustedIPs=[^"]*' services/traefik/docker-compose.yml | cut -d= -f2-)"
+  assert_eq "$(env_get TRUSTED_PROXY_CIDRS "$PENV")" "172.18.0.0/16,$want" "same list as Traefik" || return 1
+  assert_contains "$want" "173.245.48.0/20" "list has IPv4" || return 1
+  assert_contains "$want" "2606:4700::/32" "list has IPv6"
+}
+
+test_cloudflare_cidrs_without_traefik_becomes_change_me() {
+  _tokens_setup
+  printf 'TRUSTED_PROXY_CIDRS=__CLOUDFLARE_CIDRS__\n' > "$PENV"
+  local out
+  out="$(tokens_cloudflare_cidrs "$PENV")"
+  assert_eq "$(env_get TRUSTED_PROXY_CIDRS "$PENV")" CHANGE_ME "no traefik file" || return 1
+  assert_contains "$out" "Cloudflare" "warns"
+}
+
+test_cloudflare_cidrs_rejects_garbage() {
+  _tokens_setup
+  mkdir -p services/traefik
+  printf '      - "--entrypoints.websecure.forwardedHeaders.trustedIPs=1.2.3.0/24;rm -rf /"\n' > services/traefik/docker-compose.yml
+  printf 'TRUSTED_PROXY_CIDRS=__CLOUDFLARE_CIDRS__\n' > "$PENV"
+  tokens_cloudflare_cidrs "$PENV" >/dev/null
+  assert_eq "$(env_get TRUSTED_PROXY_CIDRS "$PENV")" CHANGE_ME "non-cidr text ignored"
+}
